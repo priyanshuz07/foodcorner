@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Menu{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <h1>{% if active_category %}{{ active_category.name }}{% else %}Our menu{% endif %}</h1>
+    <p class="muted">Prices in Indian rupees, inclusive of taxes.</p>
+  </div>
+</section>
+<div class="wrap">
+  <nav class="pills sticky-pills" aria-label="Menu categories">
+    <a class="pill{% if not active_category %} on{% endif %}" href="{% url 'menu' %}" {% if not active_category %}aria-current="true"{% endif %}>All</a>
+    {% for c in categories %}
+      <a class="pill{% if active_category and active_category.pk == c.pk %} on{% endif %}" href="{% url 'menu' %}?category={{ c.slug }}" {% if active_category and active_category.pk == c.pk %}aria-current="true"{% endif %}>{{ c.name }}</a>
+    {% endfor %}
+  </nav>
+  <div class="grid">
+    {% for item in items %}{% include "orders/_food_card.html" %}{% empty %}<p class="empty">Nothing here yet. Try another category.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

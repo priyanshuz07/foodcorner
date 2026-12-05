@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load static foodcorner %}
+{% block title %}Fresh from our kitchen{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1>Hot from our kitchen, at your door in under an hour.</h1>
+      <p class="lead">Tandoori starters, slow-cooked curries, biryani by the plate and desserts to finish. Order online and pay cash when it arrives.</p>
+      <div class="hero-actions">
+        <a class="btn btn-red btn-lg" href="{% url 'menu' %}">See the menu</a>
+        {% if user.is_authenticated %}<a class="btn btn-ghost btn-lg" href="{% url 'order_history' %}">My orders</a>{% else %}<a class="btn btn-ghost btn-lg" href="{% url 'register' %}">Create account</a>{% endif %}
+      </div>
+      <p class="hero-note">Free delivery above {{ free_delivery_threshold|inr }}. Otherwise just {{ delivery_fee_amount|inr }}.</p>
+    </div>
+    <div class="plates" aria-hidden="true">
+      {% for item in featured|slice:":3" %}
+        <figure class="plate plate-{{ forloop.counter }}">
+          {% if item.image %}<img src="{{ item.image.url }}" alt="">{% endif %}
+          <figcaption class="sticker">{{ item.price|inr }}</figcaption>
+        </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="feature-banner wrap" aria-label="Chef's special">
+  <img src="/media/food/butter-chicken.png" alt="Butter chicken with naan">
+  <div class="feature-copy">
+    <p class="feature-label">Chef's special</p>
+    <h2>Rich, smoky Butter Chicken</h2>
+    <p>Tender chicken simmered in a creamy tomato sauce and finished with butter.</p>
+    <a class="btn btn-red" href="{% url 'menu' %}">Order from the menu</a>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2 class="section-title">Pick a course</h2>
+  <div class="pills">
+    {% for c in categories %}<a class="pill" href="{% url 'menu' %}?category={{ c.slug }}">{{ c.name }}</a>{% endfor %}
+    <a class="pill" href="{% url 'menu' %}">Everything</a>
+  </div>
+</section>
+
+<section class="section wrap">
+  <div class="section-head">
+    <h2 class="section-title">Most ordered this week</h2>
+    <a class="textlink" href="{% url 'menu' %}">Full menu</a>
+  </div>
+  <div class="grid">
+    {% for item in featured %}{% include "orders/_food_card.html" %}{% empty %}<p class="empty">The menu is being updated. Please check back soon.</p>{% endfor %}
+  </div>
+</section>
+
+<section class="steps-band">
+  <div class="wrap">
+    <h2 class="section-title light">Three steps to dinner</h2>
+    <ol class="steps">
+      <li><strong>Choose</strong><span>Browse the menu and add what you like to your cart.</span></li>
+      <li><strong>Tell us where</strong><span>Enter your delivery address. We calculate the total for you.</span></li>
+      <li><strong>Pay at the door</strong><span>Cash on delivery. Keep the exact amount ready.</span></li>
+    </ol>
+  </div>
+</section>
+{% endblock %}

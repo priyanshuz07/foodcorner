@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load foodcorner %}
+{% block title %}My orders{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap"><h1>My orders</h1></div></section>
+<div class="wrap">
+{% for order in orders %}
+  <a class="order-row" href="{{ order.get_absolute_url }}">
+    <div>
+      <h2>{{ order.number }}</h2>
+      <p class="muted">{{ order.created_at|date:"j M Y, g:i a" }} · {{ order.items.all|length }} item{{ order.items.all|length|pluralize }}</p>
+      <p class="order-names">{% for i in order.items.all %}{{ i.quantity }} × {{ i.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    </div>
+    <div class="order-side">
+      <span class="status status-{{ order.status }}">{{ order.get_status_display }}</span>
+      <strong>{{ order.total|inr }}</strong>
+    </div>
+  </a>
+{% empty %}
+  <div class="emptybox">
+    <h2>No orders yet</h2>
+    <p>When you place an order, it will appear here.</p>
+    <a class="btn btn-red" href="{% url 'menu' %}">Browse the menu</a>
+  </div>
+{% endfor %}
+</div>
+{% endblock %}

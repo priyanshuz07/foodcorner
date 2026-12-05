@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load foodcorner %}
+{% block title %}Order {{ order.number }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <h1>Order {{ order.number }}</h1>
+    <p class="muted">Placed {{ order.created_at|date:"j M Y, g:i a" }}</p>
+  </div>
+</section>
+<div class="wrap two-col">
+  <div>
+    <div class="form-card">
+      <p><span class="status status-{{ order.status }}">{{ order.get_status_display }}</span></p>
+      {% if order.status != 'cancelled' %}
+      <ol class="tracker" aria-label="Order progress">
+        {% with s=order.status %}
+        <li class="done">Placed</li>
+        <li class="{% if s != 'placed' %}done{% endif %}">Confirmed</li>
+        <li class="{% if s == 'preparing' or s == 'out_for_delivery' or s == 'delivered' %}done{% endif %}">Preparing</li>
+        <li class="{% if s == 'out_for_delivery' or s == 'delivered' %}done{% endif %}">On the way</li>
+        <li class="{% if s == 'delivered' %}done{% endif %}">Delivered</li>
+        {% endwith %}
+      </ol>
+      {% endif %}
+    </div>
+    <div class="form-card">
+      <h2>Items</h2>
+      <ul class="mini">
+        {% for i in order.items.all %}<li><span>{{ i.quantity }} × {{ i.name }} <span class="muted">({{ i.unit_price|inr }})</span></span><span>{{ i.line_total|inr }}</span></li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <aside class="summary">
+    <h2>Bill</h2>
+    <dl>
+      <div><dt>Subtotal</dt><dd>{{ order.subtotal|inr }}</dd></div>
+      <div><dt>Delivery</dt><dd>{% if order.delivery_fee %}{{ order.delivery_fee|inr }}{% else %}Free{% endif %}</dd></div>
+      <div class="grand"><dt>Total (Cash on Delivery)</dt><dd>{{ order.total|inr }}</dd></div>
+    </dl>
+    <h2 class="gap">Delivering to</h2>
+    <address>{{ order.full_name }}<br>{{ order.address_line }}<br>{{ order.city }} {{ order.pincode }}<br>Mobile {{ order.phone }}</address>
+    {% if order.notes %}<p class="muted">Note: {{ order.notes }}</p>{% endif %}
+    <a class="textlink center" href="{% url 'order_history' %}">All my orders</a>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% load foodcorner %}
+<article class="card{% if not item.is_available %} soldout{% endif %}">
+  <div class="card-img">
+    {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.name }}" loading="lazy" width="320" height="320">{% else %}<div class="noimg" aria-hidden="true">{{ item.name|slice:":1" }}</div>{% endif %}
+    <span class="veg {% if item.is_veg %}veg-yes{% else %}veg-no{% endif %}" title="{% if item.is_veg %}Vegetarian{% else %}Non-vegetarian{% endif %}"><span class="sr">{% if item.is_veg %}Vegetarian{% else %}Non-vegetarian{% endif %}</span></span>
+  </div>
+  <div class="card-body">
+    <h3>{{ item.name }}</h3>
+    <p class="cat">{{ item.category.name }}</p>
+    {% if item.description %}<p class="desc">{{ item.description }}</p>{% endif %}
+    <div class="card-foot">
+      <p class="price">{{ item.price|inr }}</p>
+      {% if not item.is_available %}
+        <span class="sold">Sold out</span>
+      {% elif user.is_authenticated %}
+        <form method="post" action="{% url 'cart_add' item.pk %}" class="add-form">
+          {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button class="btn btn-red btn-sm" type="submit">Add to cart</button>
+        </form>
+      {% else %}
+        <a class="btn btn-red btn-sm" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Sign in to order</a>
+      {% endif %}
+    </div>
+  </div>
+</article>

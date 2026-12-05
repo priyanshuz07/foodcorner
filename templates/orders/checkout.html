@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load foodcorner %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap"><h1>Delivery details</h1></div></section>
+<div class="wrap two-col">
+  <form method="post" class="form-card" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p class="msg msg-error">{{ form.non_field_errors }}</p>{% endif %}
+    {% for field in form %}{% include "registration/_field.html" %}{% endfor %}
+    <fieldset class="pay">
+      <legend>Payment</legend>
+      <p><strong>Cash on Delivery</strong><br><span class="muted">Pay the delivery partner when your food arrives. This is a demo: no money is taken.</span></p>
+    </fieldset>
+    <button class="btn btn-red btn-lg block" type="submit">Place order · {{ totals.total|inr }}</button>
+  </form>
+  <aside class="summary">
+    <h2>Your order</h2>
+    <ul class="mini">
+      {% for line in lines %}<li><span>{{ line.quantity }} × {{ line.food.name }}</span><span>{{ line.line_total|inr }}</span></li>{% endfor %}
+    </ul>
+    <dl>
+      <div><dt>Subtotal</dt><dd>{{ totals.subtotal|inr }}</dd></div>
+      <div><dt>Delivery</dt><dd>{% if totals.delivery_fee %}{{ totals.delivery_fee|inr }}{% else %}Free{% endif %}</dd></div>
+      <div class="grand"><dt>Total to pay</dt><dd>{{ totals.total|inr }}</dd></div>
+    </dl>
+    <a class="textlink center" href="{% url 'cart' %}">Edit cart</a>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load foodcorner %}
+{% block title %}Your cart{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap"><h1>Your cart</h1></div></section>
+<div class="wrap">
+{% if lines %}
+  <div class="two-col">
+    <ul class="lines">
+      {% for line in lines %}
+      <li class="line{% if not line.food.is_available %} unavailable{% endif %}">
+        {% if line.food.image %}<img src="{{ line.food.image.url }}" alt="" width="84" height="84">{% endif %}
+        <div class="line-info">
+          <h3>{{ line.food.name }}</h3>
+          <p class="muted">{{ line.food.price|inr }} each{% if not line.food.is_available %} · sold out, remove to continue{% endif %}</p>
+        </div>
+        <form method="post" action="{% url 'cart_update' line.pk %}" class="qty-form">
+          {% csrf_token %}
+          <button type="button" class="qty-btn" data-step="-1" aria-label="One less {{ line.food.name }}">−</button>
+          <input type="number" name="quantity" value="{{ line.quantity }}" min="0" max="{{ max_qty }}" aria-label="Quantity of {{ line.food.name }}">
+          <button type="button" class="qty-btn" data-step="1" aria-label="One more {{ line.food.name }}">+</button>
+          <button type="submit" class="btn btn-ghost-dark btn-sm update-btn">Update</button>
+        </form>
+        <p class="line-total">{{ line.line_total|inr }}</p>
+        <form method="post" action="{% url 'cart_remove' line.pk %}">{% csrf_token %}<button class="linklike danger" type="submit" aria-label="Remove {{ line.food.name }}">Remove</button></form>
+      </li>
+      {% endfor %}
+    </ul>
+    <aside class="summary">
+      <h2>Order summary</h2>
+      <dl>
+        <div><dt>Subtotal</dt><dd>{{ totals.subtotal|inr }}</dd></div>
+        <div><dt>Delivery</dt><dd>{% if totals.delivery_fee %}{{ totals.delivery_fee|inr }}{% else %}Free{% endif %}</dd></div>
+        <div class="grand"><dt>Total</dt><dd>{{ totals.total|inr }}</dd></div>
+      </dl>
+      {% if totals.delivery_fee %}<p class="hint">Add {{ free_threshold|inr }} worth of food for free delivery.</p>{% endif %}
+      <a class="btn btn-red btn-lg block" href="{% url 'checkout' %}">Checkout</a>
+      <a class="textlink center" href="{% url 'menu' %}">Keep browsing</a>
+    </aside>
+  </div>
+{% else %}
+  <div class="emptybox">
+    <h2>Your cart is empty</h2>
+    <p>Add a few dishes from the menu and they will show up here.</p>
+    <a class="btn btn-red" href="{% url 'menu' %}">Browse the menu</a>
+  </div>
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% load static foodcorner %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}FoodCorner{% endblock %} | FoodCorner</title>
+  <meta name="description" content="FoodCorner: a small independent restaurant. Order tandoor starters, curries, biryani and more. Cash on delivery.">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="{% url 'home' %}" aria-label="FoodCorner home">
+      <span class="brand-mark" aria-hidden="true">FC</span>
+      <span class="brand-name">FoodCorner</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="{% url 'menu' %}" {% if request.resolver_match.url_name == 'menu' %}aria-current="page"{% endif %}>Menu</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'order_history' %}" {% if request.resolver_match.url_name == 'order_history' %}aria-current="page"{% endif %}>My orders</a>
+        {% if user.is_staff %}<a href="{% url 'admin:index' %}">Kitchen admin</a>{% endif %}
+        <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}<button type="submit" class="linklike">Log out</button></form>
+      {% else %}
+        <a href="{% url 'login' %}">Sign in</a>
+        <a class="btn btn-cream btn-sm" href="{% url 'register' %}">Create account</a>
+      {% endif %}
+      <a class="cart-link" href="{% url 'cart' %}" aria-label="Cart, {{ cart_count }} item{{ cart_count|pluralize }}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.76L20 8H6.2"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>
+        <span class="badge" id="cart-badge" {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+{% if messages %}
+<div class="messages wrap" role="status">
+  {% for message in messages %}<p class="msg msg-{{ message.level_tag }}">{{ message }}</p>{% endfor %}
+</div>
+{% endif %}
+
+<main id="main">{% block content %}{% endblock %}</main>
+
+<footer class="site-footer">
+  <div class="wrap foot">
+    <div>
+      <p class="brand-name">FoodCorner</p>
+      <p>Open daily, 11 am to 11 pm. Cooked fresh, delivered hot.</p>
+    </div>
+    <div>
+      <p>Cash on Delivery only. Free delivery above {{ free_delivery_threshold|inr }}.</p>
+      <p class="muted">This is a demo site. No real orders, payments or deliveries.</p>
+    </div>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="{% static 'js/app.js' %}" defer></script>
+</body>
+</html>

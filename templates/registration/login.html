@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <h1 class="auth-title">Sign in</h1>
+  <form method="post" class="form-card" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% if form.non_field_errors %}<p class="msg msg-error">{{ form.non_field_errors.0 }}</p>{% endif %}
+    {% for field in form %}{% include "registration/_field.html" %}{% endfor %}
+    <button class="btn btn-red btn-lg block" type="submit">Sign in</button>
+    <p class="center muted">New here? <a class="textlink" href="{% url 'register' %}">Create an account</a></p>
+  </form>
+</div>
+{% endblock %}
